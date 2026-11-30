@@ -1,5 +1,5 @@
 FROM cgr.dev/chainguard/wolfi-base:latest AS runtime-base
-RUN apk add --no-cache age aws-cli bash ca-certificates coreutils openssl python-3.13 zlib
+RUN apk add --no-cache age aws-cli bash ca-certificates coreutils python-3.13 zlib
 
 FROM runtime-base AS postgres-client-build
 
