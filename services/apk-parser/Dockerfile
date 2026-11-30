@@ -1,4 +1,4 @@
-FROM python:3.12-slim-trixie
+FROM cgr.dev/chainguard/wolfi-base:latest
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -7,15 +7,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /parser
 COPY requirements.txt ./requirements.txt
-RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
-    && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir -r requirements.txt
+RUN apk add --no-cache ca-certificates py3.12-pip python-3.12 \
+    && python3.12 -m pip install --break-system-packages --no-cache-dir -r requirements.txt
 COPY app.py ./app.py
 
-RUN useradd --no-create-home --uid 10002 --shell /usr/sbin/nologin parseruser && chown -R parseruser:parseruser /parser
-USER parseruser
+RUN chown -R 10002:10002 /parser
+USER 10002:10002
 
 EXPOSE 8100
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8100"]
+CMD ["python3.12", "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8100"]
 
