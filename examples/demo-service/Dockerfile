@@ -1,4 +1,4 @@
-FROM python:3.13-alpine3.24
+FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -7,10 +7,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 COPY requirements.txt ./requirements.txt
-RUN python -m pip install --upgrade pip setuptools wheel \
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip install --upgrade pip setuptools wheel \
     && python -m pip install -r requirements.txt \
-    && addgroup -S -g 10001 demo \
-    && adduser -S -D -H -u 10001 -G demo demo
+    && groupadd --system --gid 10001 demo \
+    && useradd --system --uid 10001 --gid demo --no-create-home demo
 COPY app.py ./app.py
 
 USER 10001:10001

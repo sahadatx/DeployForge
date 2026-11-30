@@ -99,7 +99,7 @@ export default function ServicesPage() {
   const [lifecycle, setLifecycle] = useState("all");
   const [ownerTeamId, setOwnerTeamId] = useState("all");
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(50);
+  const [pageSize, setPageSize] = useState(25);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -171,7 +171,7 @@ export default function ServicesPage() {
     if (workspaceId !== activeWorkspace.current) return;
     const requestId = ++requestSequence.current;
     if (!workspaceId) {
-      setCatalog({ items: [], total: 0, limit: 50, offset: 0 });
+      setCatalog({ items: [], total: 0, limit: 25, offset: 0 });
       setSummary(null);
       setTeams([]);
       setGoldenPaths([]);

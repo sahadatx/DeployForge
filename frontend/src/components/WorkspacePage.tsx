@@ -103,7 +103,7 @@ export function useTableView<T>(
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [requestedPage, setRequestedPage] = useState(0);
-  const [pageSize, setPageSize] = useState(50);
+  const [pageSize, setPageSize] = useState(25);
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
   const normalizedQuery = appliedQuery.trim().toLocaleLowerCase();
 

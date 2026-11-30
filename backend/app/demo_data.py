@@ -40,9 +40,8 @@ from app.models import (
     PolicyException,
     Service,
     ServiceLevelObjective,
-    SloAlert,
-    SloEvaluation,
     ServiceTeam,
+    SloEvaluation,
     TelemetrySample,
     TelemetrySource,
     User,
@@ -212,7 +211,9 @@ def _extended_service_specs() -> tuple[dict, ...]:
         ("web", "Web", "web-application"),
         ("indexer", "Indexer", "background-worker"),
     )
-    payment_domains = {"billing", "invoices", "subscriptions", "checkout", "payments", "ledger", "fraud", "tax"}
+    payment_domains = {
+        "billing", "invoices", "subscriptions", "checkout", "payments", "ledger", "fraud", "tax"
+    }
     experience_domains = {
         "catalog", "search", "recommendations", "pricing", "promotions", "cart", "shipping",
         "returns", "notifications", "messaging", "customers", "support", "reviews",
@@ -245,7 +246,11 @@ def _extended_service_specs() -> tuple[dict, ...]:
                     "path": path,
                     "lifecycle": "experimental" if len(rows) % 11 == 0 else "production",
                     "criticality": ("tier_0", "tier_1", "tier_2")[len(rows) % 3],
-                    "tags": [role, domain, "customer-facing" if team == "customer-experience" else "internal"],
+                    "tags": [
+                        role,
+                        domain,
+                        "customer-facing" if team == "customer-experience" else "internal",
+                    ],
                 }
             )
             if len(rows) >= DEMO_SERVICE_TARGET - len(SERVICE_SPECS):
@@ -465,7 +470,11 @@ def _ensure_demo_operator_membership(db: Session, workspace: Workspace, user: Us
             resource_type="workspace_membership",
             resource_id=membership.id,
             workspace_id=workspace.id,
-            details={"target_user_id": str(user.id), "role": membership.role, "source": "local_demo_seed"},
+            details={
+                "target_user_id": str(user.id),
+                "role": membership.role,
+                "source": "local_demo_seed",
+            },
         )
         return
 
@@ -1220,7 +1229,10 @@ def _create_infrastructure(
         .where(InfrastructureRun.workspace_id == workspace.id)
         .order_by(InfrastructureRun.created_at.desc(), InfrastructureRun.id)
     ).all()
-    return {env_slug: targets[environment.id] for env_slug, environment in environments.items()}, all_runs
+    environment_targets = {
+        env_slug: targets[environment.id] for env_slug, environment in environments.items()
+    }
+    return environment_targets, all_runs
 
 
 def _evaluate_infrastructure_policies(
@@ -1570,7 +1582,9 @@ def _ensure_policy_exceptions(
                         else None
                     ),
                     expires_at=expires_at,
-                    reviewed_at=reviewed_at if status in {"approved", "rejected", "revoked"} else None,
+                    reviewed_at=(
+                        reviewed_at if status in {"approved", "rejected", "revoked"} else None
+                    ),
                     created_at=created_at,
                 )
             )
@@ -1606,8 +1620,20 @@ def _ensure_observability_volume(
         "customer-portal": ("storefront-request-metrics", 2_500),
     }
     core_slos = {
-        "checkout-api": ("checkout-availability", "Checkout API availability", "availability", 0.999, None),
-        "payment-ledger": ("ledger-availability", "Payment Ledger availability", "availability", 0.9999, None),
+        "checkout-api": (
+            "checkout-availability",
+            "Checkout API availability",
+            "availability",
+            0.999,
+            None,
+        ),
+        "payment-ledger": (
+            "ledger-availability",
+            "Payment Ledger availability",
+            "availability",
+            0.9999,
+            None,
+        ),
         "customer-portal": ("storefront-latency", "Storefront p95 latency", "latency", 0.98, 300),
     }
     sources_by_slug = {}
@@ -1951,7 +1977,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Seed a synthetic local DeployForge workspace")
     commands = parser.add_subparsers(dest="command", required=True)
     seed = commands.add_parser("seed", help="Create the Northstar Commerce Demo workspace")
-    seed.add_argument("--email", required=True, help="Existing local account to add to the demo workspace")
+    seed.add_argument(
+        "--email", required=True, help="Existing local account to add to the demo workspace"
+    )
     args = parser.parse_args(argv)
     try:
         with SessionLocal() as db:
@@ -1962,7 +1990,8 @@ def main(argv: list[str] | None = None) -> int:
                     f"{len(_all_deployment_specs())} releases and 100 infrastructure runs."
                 )
                 print(
-                    "The account has platform-engineer access only in the demo workspace; external provider jobs are disabled."
+                    "The account has platform-engineer access only in the demo workspace; "
+                    "external provider jobs are disabled."
                 )
             else:
                 print(

@@ -69,7 +69,9 @@ test("overview filters include UTC date boundaries and real in-progress states w
   await page.getByRole("combobox", { name: "Filter overview by service" }).selectOption("service-checkout");
   await expect(metric("recent releases").locator("strong")).toHaveText("1");
   await metric("in progress").click();
-  const activity = page.getByRole("table", { name: /Five newest matching release requests/ });
+  const activity = page.getByRole("table", {
+    name: /Recent release requests with service, state and record actions/,
+  });
   await expect(activity.locator("tbody tr")).toHaveCount(1);
   await expect(activity).toContainText("v-validating");
   await expect(page.getByRole("combobox", { name: "Filter overview by release status" })).toHaveValue("in_progress");
