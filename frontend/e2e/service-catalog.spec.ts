@@ -168,7 +168,7 @@ test("workspace member filters, details and grant access drawer work at desktop 
   const mock = await mockWorkspace(page);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/settings");
-  const table = page.getByRole("table", { name: /Workspace members, assigned roles/ });
+  const table = page.getByRole("table", { name: /Workspace members, role, access source/ });
   await expect(table.locator("tbody tr")).toHaveCount(25);
   await page.getByRole("combobox", { name: "Filter workspace members by role", exact: true }).selectOption("auditor");
   await expect(table.locator("tbody tr")).toHaveCount(13);

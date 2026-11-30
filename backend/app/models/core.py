@@ -55,6 +55,7 @@ class User(Base):
     __table_args__ = (
         UniqueConstraint("issuer", "subject", name="uq_users_issuer_subject"),
         UniqueConstraint("email", name="uq_users_email"),
+        UniqueConstraint("scim_external_id", name="uq_users_scim_external_id"),
         Index("ix_users_active_email", "active", "email"),
     )
 
@@ -93,7 +94,10 @@ class User(Base):
 
 class SCIMGroup(Base):
     __tablename__ = "scim_groups"
-    __table_args__ = (UniqueConstraint("display_name", name="uq_scim_groups_display_name"),)
+    __table_args__ = (
+        UniqueConstraint("display_name", name="uq_scim_groups_display_name"),
+        UniqueConstraint("external_id", name="uq_scim_groups_external_id"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     external_id: Mapped[str | None] = mapped_column(String(255))
